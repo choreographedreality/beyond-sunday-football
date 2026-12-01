@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Football Challenge · Beyond Sunday</title>
-<meta name="description" content="You're the ref! A short football challenge from Beyond Sunday.">
+<meta name="description" content="You're the coach! Pick your team in a short football challenge from Beyond Sunday.">
 <meta name="theme-color" content="#185632">
 <meta name="color-scheme" content="only light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -89,17 +89,17 @@ svg{display:block}
 @supports (height:1dvh){.scenario{font-size:clamp(20px,min(6.8vw,3.7dvh),30px)}}
 .prompt{flex:none;text-align:center;font-weight:900;font-style:italic;text-transform:uppercase;font-size:clamp(17px,5vw,21px);letter-spacing:.02em;margin:2px 0 12px}
 
-/* ---------- referee cards ---------- */
+/* ---------- the three cards (go home / bench / pitch) ---------- */
 .calls{--rc-w:clamp(62px,min(24vw,13.5vh),116px);flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 @supports (height:1dvh){.calls{--rc-w:clamp(62px,min(24vw,13.5dvh),116px)}}
 .call{display:flex;flex-direction:column;align-items:center;gap:8px;padding:4px 0 2px;border-radius:14px}
 .rc{position:relative;display:grid;place-items:center;width:var(--rc-w);aspect-ratio:3/4;border-radius:11px;box-shadow:0 12px 22px -10px rgba(0,0,0,.65),0 2px 0 rgba(0,0,0,.12);transition:transform .16s var(--ease),box-shadow .16s}
 .rc::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(145deg,rgba(255,255,255,.42),rgba(255,255,255,0) 42%);pointer-events:none}
-.rc svg{width:44%;height:auto;stroke-width:3}
 .rc.red{background:var(--red);color:rgba(255,255,255,.95)}
 .rc.yellow{background:var(--yellow);color:rgba(59,43,0,.85)}
 .rc.white{background:#fff;color:rgba(15,35,26,.8);box-shadow:inset 0 0 0 1px #d5dbe0,0 12px 22px -10px rgba(0,0,0,.65)}
-.call-label{font-weight:900;font-size:clamp(14px,4.1vw,17px);letter-spacing:.05em;text-transform:uppercase}
+.call-label{display:flex;flex-direction:column;align-items:center;font-weight:900;font-size:clamp(15px,4.5vw,19px);line-height:1;letter-spacing:.04em;text-transform:uppercase;text-align:center}
+.call-label small{font-size:.6em;font-weight:800;letter-spacing:.14em;margin-bottom:3px;opacity:.85}
 @media (hover:hover){.call:hover .rc{transform:translateY(-4px)}}
 .call:active .rc{transform:translateY(-5px) scale(.97)}
 .call.picked .rc{box-shadow:0 0 0 3px #fff,0 0 0 7px rgba(255,255,255,.3),0 12px 22px -10px rgba(0,0,0,.65)}
@@ -116,14 +116,13 @@ svg{display:block}
 .big-card{position:relative;display:grid;place-items:center;width:clamp(88px,30vw,140px);aspect-ratio:3/4;border-radius:14px;transform:rotate(-8deg);box-shadow:inset 0 0 0 3px rgba(255,255,255,.35),0 26px 46px -14px rgba(0,0,0,.55)}
 @supports (height:1dvh){.big-card{width:clamp(88px,min(30vw,17dvh),140px)}}
 .big-card::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(145deg,rgba(255,255,255,.5),rgba(255,255,255,0) 45%)}
-.big-card svg{width:46%;height:auto;stroke-width:3}
 .big-card.red{background:#e3272e;color:#fff}
 .big-card.yellow{background:#fbc916;color:#3b2b00;box-shadow:inset 0 0 0 3px rgba(255,255,255,.5),0 26px 46px -14px rgba(120,80,0,.55)}
 .big-card.white{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px #d5dbe0,0 26px 46px -14px rgba(0,0,0,.35)}
-.why-kicker{margin-top:clamp(18px,4vh,30px);font-size:clamp(36px,11vw,54px)}
-.why-you{margin-top:6px;font-weight:700;font-size:19px;opacity:.85}
+.why-kicker{margin-top:clamp(18px,4vh,30px);font-size:clamp(30px,9.4vw,50px)}
+.why-you{margin-top:8px;max-width:30ch;font-weight:700;font-size:18px;line-height:1.3;opacity:.88;text-wrap:balance}
 .why-q{margin-top:clamp(18px,4.5vh,40px);font-weight:900;font-size:clamp(32px,9.6vw,46px);line-height:1;letter-spacing:-.025em}
-.why-ctx{margin-top:clamp(12px,2.5vh,22px);max-width:34ch;font-weight:600;font-size:15px;line-height:1.4;opacity:.8;text-wrap:balance}
+.why-ctx{margin-top:clamp(12px,2.5vh,22px);max-width:34ch;font-weight:600;font-style:italic;font-size:15px;line-height:1.4;opacity:.8;text-wrap:balance}
 .why-ctx b{font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:.02em}
 
 /* ---------- buttons ---------- */
@@ -151,8 +150,8 @@ svg{display:block}
 @supports (height:1dvh){.is-start .pitch{width:min(100%,42dvh)}}
 .howto{text-align:center}
 .howto p{font-weight:700;font-size:16px;margin-bottom:10px;text-wrap:balance}
-.legend{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 18px}
-.legend span{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px}
+.legend{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 12px}
+.legend span{display:flex;align-items:center;gap:7px;font-weight:800;font-size:14px}
 .chip{display:inline-block;flex:none;width:15px;height:20px;border-radius:3px;box-shadow:0 2px 4px rgba(0,0,0,.35)}
 .chip.red{background:var(--red)}.chip.yellow{background:var(--yellow)}.chip.white{background:#fff}
 
@@ -169,20 +168,28 @@ svg{display:block}
 .pc.red{background:var(--red);color:#fff}
 .pc.yellow{background:var(--yellow);color:#2b2000}
 .pc.white{background:#fff;color:var(--ink)}
+.pc.empty{background:rgba(255,255,255,.06);box-shadow:none;border:1.5px dashed rgba(255,255,255,.5)}
 
-/* ---------- full time ---------- */
-.ft-head{text-align:center;padding-top:clamp(2px,1.2vh,14px)}
+/* ---------- team sheet ---------- */
+.team-head{text-align:center;padding-top:clamp(2px,1.2vh,14px)}
 .whistle{width:clamp(96px,31vw,136px);height:auto;margin:0 auto;overflow:visible}
-@supports (height:1dvh){.whistle{width:clamp(80px,min(31vw,15dvh),136px)}}
+@supports (height:1dvh){.whistle{width:clamp(64px,min(31vw,13dvh),136px)}}
 .whistle .wbody{transform-origin:84px 58px}
 .whistle .waves path{opacity:0;transform-origin:78px 30px}
-.ft-title{margin-top:8px;font-size:clamp(46px,14vw,66px)}
-.ft-sub{margin-top:8px;font-weight:600;font-size:17px;opacity:.92}
-.is-fulltime .pitch{margin-top:clamp(14px,3vh,26px)}
-.tally{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:14px}
-.tally span{display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.13);font-weight:700;font-size:15px}
-.tally b{font-weight:900;font-size:17px}
-.is-fulltime .actions,.is-verse .actions{margin-top:auto}
+.team-title{margin-top:8px;font-size:clamp(38px,13.5vw,64px)}
+@supports (height:1dvh){.team-title{font-size:clamp(38px,min(13.5vw,8dvh),64px)}}
+.team-sub{margin-top:8px;font-weight:600;font-size:17px;opacity:.92}
+.is-team .pitch{margin-top:clamp(8px,1.8vh,24px);width:min(100%,48vh)}
+@supports (height:1dvh){.is-team .pitch{width:min(100%,48dvh)}}
+.squad{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.squad-row{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:9px 12px 10px;border-radius:14px;background:rgba(255,255,255,.11)}
+.squad-label{font-weight:900;font-style:italic;text-transform:uppercase;font-size:13px;letter-spacing:.05em;white-space:nowrap}
+.squad-cards{display:flex;flex-wrap:wrap;gap:6px}
+.mini{display:grid;place-items:center;width:24px;height:32px;border-radius:4px;font-weight:900;font-size:13px;box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.mini.red{background:var(--red);color:#fff}
+.mini.yellow{background:var(--yellow);color:#2b2000}
+.squad-none{display:flex;align-items:center;height:32px;font-weight:600;font-size:15px;opacity:.65}
+.is-team .actions,.is-verse .actions{margin-top:auto}
 
 /* ---------- one last call ---------- */
 .coach-tag{display:flex;align-items:center;gap:10px;font-weight:900;font-style:italic;text-transform:uppercase;font-size:17px;color:var(--num-ink)}
@@ -267,11 +274,12 @@ svg{display:block}
 .intro .whistle .wbody{animation:toot .9s var(--spring) both .1s}
 .intro .whistle .waves path{animation:wave 1s ease-out 3 .35s}
 .intro .whistle .waves .w2{animation-delay:.5s}
-.intro .ft-title{animation:stamp .5s var(--spring) both .25s}
-.intro .ft-sub{animation:fade-up .35s var(--ease) both .4s}
-.intro .is-report .pc{animation:flip .5s var(--ease) both;animation-delay:calc(.5s + var(--i) * 70ms)}
-.intro .tally{animation:fade-up .35s var(--ease) both 1.15s}
-.intro.is-fulltime .actions{animation:fade-up .35s var(--ease) both 1.25s}
+.intro .team-title{animation:stamp .5s var(--spring) both .25s}
+.intro .team-sub{animation:fade-up .35s var(--ease) both .4s}
+.intro .is-lineup .pc{animation:flip .5s var(--ease) both;animation-delay:calc(.5s + var(--i) * 70ms)}
+.intro .squad-row{animation:fade-up .35s var(--ease) both 1.1s}
+.intro .squad-row+.squad-row{animation-delay:1.2s}
+.intro.is-team .actions{animation:fade-up .35s var(--ease) both 1.3s}
 
 .intro .coach-q{animation:fade-up .4s var(--ease) both .2s}
 .intro .verse-head{animation:fade-up .4s var(--ease) both .05s}
@@ -319,10 +327,17 @@ svg{display:block}
   ];
   // Where each player card stands on the pitch: [x, y] on a 105 × 68 pitch (one entry per player).
   const POS = [[15, 34], [33, 17], [33, 51], [52.5, 34], [70, 17], [70, 51], [84, 18], [84, 50], [91, 34]];
+  // The coach's three cards. A label is a small line + a big word ("On the" + "bench").
   const CALLS = {
-    red:    { label: 'Disagree', card: 'Red card',    you: 'You disagree.',    icon: 'x' },
-    yellow: { label: 'Not sure', card: 'Yellow card', you: 'You’re not sure.', icon: 'q' },
-    white:  { label: 'Agree',    card: 'White card',  you: 'You agree.',       icon: 'check' }
+    red:    { small: 'Go',     word: 'home',  label: 'Go home',      line: name => `${name} goes home.` },
+    yellow: { small: 'On the', word: 'bench', label: 'On the bench', line: name => `${name} starts on the bench.` },
+    white:  { small: 'On the', word: 'pitch', label: 'On the pitch', line: name => `${name} starts on the pitch.` }
+  };
+  // The same three cards for the last question ("Do you think we also need guidance…?")
+  const FINAL_CALLS = {
+    red:    { word: 'No',       label: 'No' },
+    yellow: { word: 'Not sure', label: 'Not sure' },
+    white:  { word: 'Yes',      label: 'Yes' }
   };
   const TOTAL = PLAYERS.length;
 
@@ -333,9 +348,6 @@ svg{display:block}
     back: '<path d="M15 5l-7 7 7 7"/>',
     arrow: '<path d="M4 12h15M13 6l6 6-6 6"/>',
     script: '<path d="M9 3h6v3H9z"/><path d="M15 4.5h2.5A1.5 1.5 0 0 1 19 6v13.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19.5V6a1.5 1.5 0 0 1 1.5-1.5H9"/><path d="M9 11h6M9 15h4"/>',
-    x: '<path d="M6 6l12 12M18 6L6 18"/>',
-    check: '<path d="M4.5 12.5l5 5 10-11"/>',
-    q: '<path d="M7.8 8.6a4.2 4.2 0 1 1 5.9 3.85c-1.05.46-1.7 1.5-1.7 2.65v.4"/><path d="M12 19.6h.01"/>',
     restart: '<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/>',
     soundOn: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
     soundOff: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6M22 9l-6 6"/>'
@@ -384,14 +396,14 @@ svg{display:block}
   function saveSound(on) { try { localStorage.setItem('fc-sound', on ? 'on' : 'off'); } catch (_) {} }
 
   /* ============================================================
-     ROUTES  start → player-1 → call-1 → … → player-9 → call-9 → full-time → last-call → last-why → verse
+     ROUTES  start → player-1 → call-1 → … → player-9 → call-9 → your-team → last-question → last-why → verse
      ============================================================ */
   function parse(hash) {
     const h = String(hash || '').replace(/^#\/?/, '');
     const m = h.match(/^(player|call)-(\d+)$/);
     if (m) { const n = +m[2]; if (n >= 1 && n <= TOTAL) return { name: m[1], n }; }
-    if (h === 'full-time') return { name: 'fulltime' };
-    if (h === 'last-call') return { name: 'last' };
+    if (h === 'your-team') return { name: 'team' };
+    if (h === 'last-question') return { name: 'last' };
     if (h === 'last-why') return { name: 'lastwhy' };
     if (h === 'verse') return { name: 'verse' };
     return { name: 'start' };
@@ -400,8 +412,8 @@ svg{display:block}
     switch (r.name) {
       case 'player': return 'player-' + r.n;
       case 'call': return 'call-' + r.n;
-      case 'fulltime': return 'full-time';
-      case 'last': return 'last-call';
+      case 'team': return 'your-team';
+      case 'last': return 'last-question';
       case 'lastwhy': return 'last-why';
       case 'verse': return 'verse';
       default: return 'start';
@@ -411,7 +423,7 @@ svg{display:block}
     switch (r.name) {
       case 'player': return r.n * 2 - 1;
       case 'call': return r.n * 2;
-      case 'fulltime': return TOTAL * 2 + 1;
+      case 'team': return TOTAL * 2 + 1;
       case 'last': return TOTAL * 2 + 2;
       case 'lastwhy': return TOTAL * 2 + 3;
       case 'verse': return TOTAL * 2 + 4;
@@ -422,8 +434,8 @@ svg{display:block}
     switch (r.name) {
       case 'player': return r.n > 1 ? (votes[r.n - 1] ? { name: 'call', n: r.n - 1 } : { name: 'player', n: r.n - 1 }) : { name: 'start' };
       case 'call': return { name: 'player', n: r.n };
-      case 'fulltime': return votes[TOTAL] ? { name: 'call', n: TOTAL } : { name: 'player', n: TOTAL };
-      case 'last': return { name: 'fulltime' };
+      case 'team': return votes[TOTAL] ? { name: 'call', n: TOTAL } : { name: 'player', n: TOTAL };
+      case 'last': return { name: 'team' };
       case 'lastwhy': return { name: 'last' };
       case 'verse': return votes.last ? { name: 'lastwhy' } : { name: 'last' };
       default: return null;
@@ -445,32 +457,34 @@ svg{display:block}
     for (let i = 1; i <= TOTAL; i++) html += `<span class="pip ${i === n ? 'now' : (votes[i] || '')}">${i}</span>`;
     return html + '</div>';
   }
-  function callsHTML(picked) {
-    return `<div class="calls">${Object.keys(CALLS).map((c, i) => `
-      <button class="call${picked === c ? ' picked' : ''}" data-act="call" data-call="${c}" style="--i:${i}" aria-label="${CALLS[c].card}: ${CALLS[c].label}">
-        <span class="rc ${c}">${icon(CALLS[c].icon)}</span>
-        <span class="call-label">${CALLS[c].label}</span>
+  function callsHTML(picked, set = CALLS) {
+    return `<div class="calls">${Object.keys(set).map((c, i) => `
+      <button class="call${picked === c ? ' picked' : ''}" data-act="call" data-call="${c}" style="--i:${i}" aria-label="${set[c].label}">
+        <span class="rc ${c}"></span>
+        <span class="call-label">${set[c].small ? `<small>${set[c].small}</small>` : ''}${set[c].word}</span>
       </button>`).join('')}</div>`;
   }
-  function pitchHTML(colors, extra) {
+  // mode 'lineup': only the players sent onto the pitch stand on it; the other spots stay empty
+  function pitchHTML(colors, extra, mode) {
     const cards = POS.slice(0, TOTAL).map(([x, y], i) => {
       const n = i + 1;
-      return `<span class="pc ${colors[n] || ''}" style="left:${(x / 1.05).toFixed(2)}%;top:${(y / 0.68).toFixed(2)}%;--i:${i}">${n}</span>`;
+      const c = mode === 'lineup' ? (colors[n] === 'white' ? 'white' : 'empty') : (colors[n] || '');
+      return `<span class="pc ${c}" style="left:${(x / 1.05).toFixed(2)}%;top:${(y / 0.68).toFixed(2)}%;--i:${i}">${c === 'empty' ? '' : n}</span>`;
     }).join('');
     return `<div class="pitch ${extra || ''}" aria-hidden="true">${PITCH_SVG}${cards}</div>`;
   }
-  function whyHTML(c, context, ctaLabel) {
-    const C = CALLS[c];
+  function whyHTML({ c, set, line, question, context, cta }) {
+    const C = set[c];
     return `<div class="wrap">
       <div class="why-main">
-        <div class="big-card ${c}">${icon(C.icon)}</div>
-        <p class="display why-kicker">${C.card}</p>
-        <p class="why-you">${C.you}</p>
-        <h2 class="why-q" tabindex="-1" data-focus>Why that call?</h2>
+        <div class="big-card ${c}"></div>
+        <p class="display why-kicker">${C.label}</p>
+        ${line ? `<p class="why-you">${line}</p>` : ''}
+        <h2 class="why-q" tabindex="-1" data-focus>${question}</h2>
         <p class="why-ctx">${context}</p>
       </div>
       <div class="actions">
-        <button class="cta" data-act="next">${ctaLabel} ${icon('arrow')}</button>
+        <button class="cta" data-act="next">${cta} ${icon('arrow')}</button>
         <button class="link-btn" data-act="change">Change my call</button>
       </div>
     </div>`;
@@ -484,18 +498,16 @@ svg{display:block}
       </div>
       <div class="start-hero">
         <h1 class="display title" tabindex="-1" data-focus><span class="l1">Football</span> <span class="l2">Challenge</span></h1>
-        <p class="tagline">${TOTAL} players. ${TOTAL} calls. <strong>You’re the ref.</strong></p>
+        <p class="tagline">${TOTAL} players. 1 team. <strong>You’re the coach.</strong></p>
       </div>
       <div class="start-pitch">${pitchHTML({})}</div>
       <div class="howto">
-        <p>Read each player’s story, then show your card.</p>
+        <p>Read each player’s story and pick your team.</p>
         <div class="legend">
-          <span><i class="chip red"></i>Disagree</span>
-          <span><i class="chip yellow"></i>Not sure</span>
-          <span><i class="chip white"></i>Agree</span>
+          ${Object.keys(CALLS).map(c => `<span><i class="chip ${c}"></i>${CALLS[c].label}</span>`).join('')}
         </div>
       </div>
-      <div class="actions"><button class="cta pulse" data-act="kickoff">Kick off ${icon('arrow')}</button></div>
+      <div class="actions"><button class="cta pulse" data-act="kickoff">Pick your team ${icon('arrow')}</button></div>
     </div>`,
 
     player: r => {
@@ -510,50 +522,67 @@ svg{display:block}
             <p class="scenario">${esc(p.text)}</p>
           </article>
         </div>
-        <p class="prompt">What’s your call, ref?</p>
+        <p class="prompt">What’s your call, coach?</p>
         ${callsHTML(votes[r.n])}
       </div>`;
     },
 
     call: r => {
       const p = PLAYERS[r.n - 1];
-      return whyHTML(votes[r.n], `<b>${pad(r.n)} · ${esc(p.name)}</b><br>${esc(p.text)}`, r.n < TOTAL ? 'Next player' : 'Final whistle');
+      return whyHTML({
+        c: votes[r.n], set: CALLS,
+        line: CALLS[votes[r.n]].line(esc(p.name)),
+        question: 'Why that call?',
+        context: `“${esc(p.text)}”`,
+        cta: r.n < TOTAL ? 'Next player' : 'See my team'
+      });
     },
 
-    fulltime: () => {
-      const count = { red: 0, yellow: 0, white: 0 };
-      for (let n = 1; n <= TOTAL; n++) if (votes[n]) count[votes[n]]++;
+    team: () => {
+      const bench = [], home = [];
+      for (let n = 1; n <= TOTAL; n++) {
+        if (votes[n] === 'yellow') bench.push(n);
+        else if (votes[n] === 'red') home.push(n);
+      }
+      const row = (label, colour, list) => `<div class="squad-row">
+          <span class="squad-label">${label}</span>
+          <span class="squad-cards">${list.length ? list.map(n => `<span class="mini ${colour}">${n}</span>`).join('') : '<span class="squad-none">Nobody</span>'}</span>
+        </div>`;
       return `<div class="wrap">
-        ${topbar('Full time')}
-        <div class="ft-head">
+        ${topbar('Team sheet')}
+        <div class="team-head">
           ${WHISTLE_SVG}
-          <h1 class="display ft-title" tabindex="-1" data-focus>Full time!</h1>
-          <p class="ft-sub">Thanks, ref. Here’s your match report.</p>
+          <h1 class="display team-title" tabindex="-1" data-focus>Your team!</h1>
+          <p class="team-sub">Here’s the team you picked, coach.</p>
         </div>
-        ${pitchHTML(votes, 'is-report')}
-        <div class="tally">
-          <span><i class="chip red"></i><b>${count.red}</b> red</span>
-          <span><i class="chip yellow"></i><b>${count.yellow}</b> yellow</span>
-          <span><i class="chip white"></i><b>${count.white}</b> white</span>
+        ${pitchHTML(votes, 'is-lineup', 'lineup')}
+        <div class="squad">
+          ${row(CALLS.yellow.label, 'yellow', bench)}
+          ${row('Sent home', 'red', home)}
         </div>
-        <div class="actions"><button class="cta" data-act="lastcall">One last call ${icon('arrow')}</button></div>
+        <div class="actions"><button class="cta" data-act="lastcall">One last question ${icon('arrow')}</button></div>
       </div>`;
     },
 
     last: () => `<div class="wrap">
-      ${topbar('One last call')}
+      ${topbar('One last question')}
       <div class="stage">
         <article class="player">
-          <p class="coach-tag">${COACH_SVG} The coach</p>
+          <p class="coach-tag">${COACH_SVG} Final whistle</p>
           <p class="coach-lead">${esc(COACH_LEAD)}</p>
         </article>
         <h2 class="coach-q" tabindex="-1" data-focus>${esc(COACH_Q)}</h2>
       </div>
-      <p class="prompt">What’s your call?</p>
-      ${callsHTML(votes.last)}
+      <p class="prompt">What do you think?</p>
+      ${callsHTML(votes.last, FINAL_CALLS)}
     </div>`,
 
-    lastwhy: () => whyHTML(votes.last, `<b>The coach</b><br>${esc(COACH_Q)}`, 'Read the verse'),
+    lastwhy: () => whyHTML({
+      c: votes.last, set: FINAL_CALLS, line: '',
+      question: 'Tell us more.',
+      context: `“${esc(COACH_Q)}”`,
+      cta: 'Read the verse'
+    }),
 
     verse: () => `<div class="wrap">
       ${topbar('From the Bible')}
@@ -598,7 +627,7 @@ svg{display:block}
     const focusTarget = el.querySelector('[data-focus]');
     if (focusTarget) focusTarget.focus({ preventScroll: true });
 
-    if (r.name === 'fulltime' && opts.celebrate) {
+    if (r.name === 'team' && opts.celebrate) {
       whistle([0.2, 0.2, 0.75]);
       if (!reduceMotion.matches) confetti();
     }
@@ -696,7 +725,7 @@ svg{display:block}
       case 'next':
         if (route.name === 'call') {
           if (route.n < TOTAL) go({ name: 'player', n: route.n + 1 });
-          else go({ name: 'fulltime' }, { celebrate: true });
+          else go({ name: 'team' }, { celebrate: true });
         } else if (route.name === 'lastwhy') {
           go({ name: 'verse' });
         }
@@ -737,7 +766,7 @@ svg{display:block}
       <h3>1 · Opening line</h3>
       <p class="say">“${esc(OPENING)}”</p>
       <h3>2 · How it works</h3>
-      <p>They’re the referee. For each of the ${TOTAL} players they show a card: <b>red</b> = disagree, <b>yellow</b> = not sure, <b>white</b> = agree. Then ask: <i>why that call?</i></p>
+      <p>They’re the coach picking their team. For each of the ${TOTAL} players they decide: <b>red</b> = go home, <b>yellow</b> = on the bench, <b>white</b> = on the pitch. Then ask: <i>why that call?</i> At the end they see their team sheet.</p>
       <h3>3 · Final whistle</h3>
       <p class="say">“${esc(COACH_LEAD)} ${esc(COACH_Q)}”</p>
       <h3>4 · Bible verse</h3>
@@ -778,7 +807,7 @@ svg{display:block}
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 
   /* ============================================================
-     REFEREE WHISTLE (synthesised, no audio files needed)
+     WHISTLE (synthesised, no audio files needed)
      ============================================================ */
   let audioCtx = null;
   function audio() {

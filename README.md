@@ -1,8 +1,9 @@
 # Football Challenge · Beyond Sunday
 
-A mobile-first street quiz. The participant is the referee: for each of 9 football scenarios they show a
-red (disagree), yellow (not sure) or white (agree) card and explain why. The final whistle leads into
-"do we also need guidance?" and 1 Corinthians 9:24–27, so you can invite them to the Bible study.
+A mobile-first street quiz. The participant is a coach picking their team: for each of 9 players they
+choose red (go home), yellow (on the bench) or white (on the pitch) and explain why. Their team sheet
+then leads into "do we also need guidance?" (answered yes / not sure / no) and 1 Corinthians 9:24–27,
+so you can invite them to the Bible study.
 
 **Live:** https://choreographedreality.github.io/beyond-sunday-football/
 
@@ -19,8 +20,8 @@ sound switch. Nothing people answer is saved: the calls are forgotten when you s
 
 ## Changing the wording
 
-All the text lives at the top of the script in `index.html`: `PLAYERS`, `OPENING`, `COACH_LEAD`,
-`COACH_Q` and `VERSE` (Berean Standard Bible, public domain). If you add or remove players, also add or
+All the text lives at the top of the script in `index.html`: `PLAYERS`, `CALLS` (the card labels),
+`FINAL_CALLS`, `OPENING`, `COACH_LEAD`, `COACH_Q` and `VERSE` (Berean Standard Bible, public domain). If you add or remove players, also add or
 remove a pitch position in `POS`.
 
 After any change, bump `VERSION` in `sw.js` (for example `fc-v1` → `fc-v2`) so phones that installed the

@@ -1,7 +1,7 @@
 {
   "name": "Football Challenge – Beyond Sunday",
   "short_name": "Football",
-  "description": "You're the ref! A short football challenge from Beyond Sunday.",
+  "description": "You're the coach! Pick your team in a short football challenge from Beyond Sunday.",
   "lang": "en",
   "start_url": "./",
   "scope": "./",

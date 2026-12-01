@@ -1,6 +1,6 @@
 // Offline support for the Football Challenge.
 // After changing any file, bump VERSION (fc-v1 -> fc-v2 ...) so phones pick up the new version.
-const VERSION = 'fc-v1';
+const VERSION = 'fc-v2';
 const ASSETS = [
   './',
   './index.html',
