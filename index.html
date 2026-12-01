@@ -1,0 +1,883 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Football Challenge · Beyond Sunday</title>
+<meta name="description" content="You're the ref! A short football challenge from Beyond Sunday.">
+<meta name="theme-color" content="#185632">
+<meta name="color-scheme" content="only light">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Football">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{
+  --bg-a:#185632;--bg-b:#1b5d36;
+  --pitch-a:#2f8a4f;--pitch-b:#287e47;--pitch-edge:#1d6538;
+  --chalk:rgba(255,255,255,.85);
+  --cream:#f7e5b5;--cream-hi:#fdf3d8;--cream-edge:#cfac70;--cream-ink:#33240c;--num-ink:#6a4816;
+  --red:#dd2229;--yellow:#f8c312;
+  --ink:#0f231a;
+  --font:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --spring:cubic-bezier(.34,1.45,.64,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+html{background:var(--bg-a);touch-action:manipulation}
+body{
+  font-family:var(--font);color:#fff;background-color:var(--bg-a);
+  background-image:
+    radial-gradient(130% 70% at 50% -10%,rgba(255,255,255,.10),transparent 60%),
+    radial-gradient(150% 90% at 50% 115%,rgba(0,0,0,.38),transparent 60%),
+    repeating-linear-gradient(180deg,var(--bg-a) 0 72px,var(--bg-b) 72px 144px);
+  -webkit-font-smoothing:antialiased;overscroll-behavior:none;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
+  -webkit-text-size-adjust:100%;text-size-adjust:100%;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-appearance:none;appearance:none}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+[data-focus]:focus{outline:none}
+svg{display:block}
+
+/* ---------- screens ---------- */
+#app{position:fixed;inset:0;overflow:hidden}
+.screen{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}
+.wrap{position:relative;display:flex;flex-direction:column;max-width:480px;min-height:100%;margin:0 auto;
+  padding:calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 18px)}
+.display{font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:-.015em;line-height:.88}
+
+/* ---------- top bar ---------- */
+.topbar{display:flex;align-items:center;gap:8px;min-height:48px;flex:none}
+.icon-btn{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.14);transition:transform .15s var(--ease),background-color .15s}
+.icon-btn:active{transform:scale(.9);background:rgba(255,255,255,.26)}
+.icon-btn svg{width:22px;height:22px}
+.icon-btn.ghost{visibility:hidden}
+.topbar .label{flex:1;text-align:center;font-weight:800;font-size:14px;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}
+.topbar .label span{opacity:.6}
+.brand{flex:1;font-weight:900;font-size:13px;letter-spacing:.24em;text-transform:uppercase;padding-left:2px}
+
+/* ---------- progress (9 mini cards) ---------- */
+.progress{display:flex;justify-content:center;gap:6px;margin-top:6px;flex:none}
+.pip{display:grid;place-items:center;width:clamp(24px,8.2vw,34px);aspect-ratio:3/4;border-radius:5px;background:var(--cream);color:var(--num-ink);font-weight:900;font-size:clamp(11px,3.4vw,14px);box-shadow:inset 0 0 0 1.5px var(--cream-edge);opacity:.4}
+.pip.red,.pip.yellow,.pip.white{opacity:1;box-shadow:0 2px 5px rgba(0,0,0,.3)}
+.pip.red{background:var(--red);color:#fff}
+.pip.yellow{background:var(--yellow);color:#2b2000}
+.pip.white{background:#fff;color:var(--ink)}
+.pip.now{opacity:1;transform:translateY(-3px) scale(1.14);box-shadow:inset 0 0 0 1.5px var(--cream-edge),0 0 0 2.5px #fff,0 6px 14px rgba(0,0,0,.35)}
+
+/* ---------- player card ---------- */
+.stage{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;padding:14px 0 12px}
+@supports (height:1dvh){.stage{padding:clamp(8px,2dvh,14px) 0 clamp(6px,1.6dvh,12px)}}
+.player{position:relative;overflow:hidden;border-radius:20px;padding:16px 18px 22px;color:var(--cream-ink);
+  background:linear-gradient(165deg,var(--cream-hi) 0%,var(--cream) 60%);
+  box-shadow:inset 0 0 0 2px var(--cream-edge),0 22px 40px -16px rgba(0,0,0,.6)}
+.player::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(135deg,rgba(106,72,22,.045) 0 2px,transparent 2px 9px)}
+.player::after{content:"";position:absolute;right:-34px;bottom:-34px;width:128px;height:128px;border-radius:50%;border:2px solid rgba(106,72,22,.13);pointer-events:none}
+.player>*{position:relative}
+.player-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.num{font-weight:900;font-style:italic;font-size:clamp(52px,15vw,74px);line-height:.82;letter-spacing:-.05em;color:var(--num-ink);font-variant-numeric:tabular-nums}
+.tag{margin-top:2px;padding:6px 11px;border-radius:999px;background:rgba(106,72,22,.13);font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;line-height:1.25;text-align:center;max-width:62%}
+.name{margin-top:12px;font-weight:900;font-style:italic;text-transform:uppercase;font-size:clamp(20px,5.6vw,26px);line-height:1;letter-spacing:-.01em}
+.scenario{margin-top:10px;font-weight:600;font-weight:650;font-size:clamp(20px,6.8vw,30px);line-height:1.22;letter-spacing:-.012em;color:#24190a;text-wrap:balance}
+@supports (height:1dvh){.scenario{font-size:clamp(20px,min(6.8vw,3.7dvh),30px)}}
+.prompt{flex:none;text-align:center;font-weight:900;font-style:italic;text-transform:uppercase;font-size:clamp(17px,5vw,21px);letter-spacing:.02em;margin:2px 0 12px}
+
+/* ---------- referee cards ---------- */
+.calls{--rc-w:clamp(62px,min(24vw,13.5vh),116px);flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@supports (height:1dvh){.calls{--rc-w:clamp(62px,min(24vw,13.5dvh),116px)}}
+.call{display:flex;flex-direction:column;align-items:center;gap:8px;padding:4px 0 2px;border-radius:14px}
+.rc{position:relative;display:grid;place-items:center;width:var(--rc-w);aspect-ratio:3/4;border-radius:11px;box-shadow:0 12px 22px -10px rgba(0,0,0,.65),0 2px 0 rgba(0,0,0,.12);transition:transform .16s var(--ease),box-shadow .16s}
+.rc::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(145deg,rgba(255,255,255,.42),rgba(255,255,255,0) 42%);pointer-events:none}
+.rc svg{width:44%;height:auto;stroke-width:3}
+.rc.red{background:var(--red);color:rgba(255,255,255,.95)}
+.rc.yellow{background:var(--yellow);color:rgba(59,43,0,.85)}
+.rc.white{background:#fff;color:rgba(15,35,26,.8);box-shadow:inset 0 0 0 1px #d5dbe0,0 12px 22px -10px rgba(0,0,0,.65)}
+.call-label{font-weight:900;font-size:clamp(14px,4.1vw,17px);letter-spacing:.05em;text-transform:uppercase}
+@media (hover:hover){.call:hover .rc{transform:translateY(-4px)}}
+.call:active .rc{transform:translateY(-5px) scale(.97)}
+.call.picked .rc{box-shadow:0 0 0 3px #fff,0 0 0 7px rgba(255,255,255,.3),0 12px 22px -10px rgba(0,0,0,.65)}
+.call.raise .rc{animation:raise .2s var(--ease) forwards}
+@keyframes raise{to{transform:translateY(-30px) rotate(-9deg) scale(1.14)}}
+.calls.chosen .call:not(.raise)>*{opacity:.22;transition:opacity .15s}
+
+/* ---------- "Why that call?" ---------- */
+.why{color:#fff}
+.why.red{background:radial-gradient(120% 75% at 50% 28%,#ec3a40 0%,#d21e25 55%,#a3141a 100%)}
+.why.yellow{color:#221900;background:radial-gradient(120% 75% at 50% 28%,#ffdb52 0%,#f7bf0a 55%,#dca200 100%)}
+.why.white{color:var(--ink);background:radial-gradient(120% 75% at 50% 28%,#fff 0%,#f2f4f5 55%,#d9dfe2 100%)}
+.why-main{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 4px 8px}
+.big-card{position:relative;display:grid;place-items:center;width:clamp(88px,30vw,140px);aspect-ratio:3/4;border-radius:14px;transform:rotate(-8deg);box-shadow:inset 0 0 0 3px rgba(255,255,255,.35),0 26px 46px -14px rgba(0,0,0,.55)}
+@supports (height:1dvh){.big-card{width:clamp(88px,min(30vw,17dvh),140px)}}
+.big-card::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(145deg,rgba(255,255,255,.5),rgba(255,255,255,0) 45%)}
+.big-card svg{width:46%;height:auto;stroke-width:3}
+.big-card.red{background:#e3272e;color:#fff}
+.big-card.yellow{background:#fbc916;color:#3b2b00;box-shadow:inset 0 0 0 3px rgba(255,255,255,.5),0 26px 46px -14px rgba(120,80,0,.55)}
+.big-card.white{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px #d5dbe0,0 26px 46px -14px rgba(0,0,0,.35)}
+.why-kicker{margin-top:clamp(18px,4vh,30px);font-size:clamp(36px,11vw,54px)}
+.why-you{margin-top:6px;font-weight:700;font-size:19px;opacity:.85}
+.why-q{margin-top:clamp(18px,4.5vh,40px);font-weight:900;font-size:clamp(32px,9.6vw,46px);line-height:1;letter-spacing:-.025em}
+.why-ctx{margin-top:clamp(12px,2.5vh,22px);max-width:34ch;font-weight:600;font-size:15px;line-height:1.4;opacity:.8;text-wrap:balance}
+.why-ctx b{font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:.02em}
+
+/* ---------- buttons ---------- */
+.actions{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding-top:16px}
+.cta{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:62px;padding:14px 22px;border-radius:16px;background:#fff;color:var(--bg-a);font-weight:900;font-style:italic;font-size:21px;letter-spacing:.03em;text-transform:uppercase;box-shadow:0 14px 28px -12px rgba(0,0,0,.6),inset 0 -3px 0 rgba(0,0,0,.12);transition:transform .15s var(--ease)}
+.cta:active{transform:scale(.97)}
+.cta svg{width:24px;height:24px;stroke-width:2.8}
+.why.red .cta{color:#c41c22}
+.why.yellow .cta{background:#221900;color:var(--yellow);box-shadow:0 14px 28px -12px rgba(80,55,0,.6)}
+.why.white .cta{background:var(--bg-a);color:#fff}
+.cta.pulse{animation:pulse 2.4s ease-in-out 1.6s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 14px 28px -12px rgba(0,0,0,.6),0 0 0 0 rgba(255,255,255,.5)}55%{box-shadow:0 14px 28px -12px rgba(0,0,0,.6),0 0 0 14px rgba(255,255,255,0)}}
+.link-btn{padding:12px 16px;font-weight:700;font-size:16px;text-decoration:underline;text-underline-offset:4px;opacity:.85}
+
+/* ---------- start ---------- */
+.start-hero{margin-top:clamp(8px,2.5vh,34px)}
+.title{font-size:clamp(44px,16.5vw,80px)}
+@supports (height:1dvh){.title{font-size:clamp(44px,min(16.5vw,9dvh),80px)}}
+.title span{display:block}
+.title .l2{color:var(--yellow)}
+.tagline{margin-top:14px;font-size:clamp(17px,4.8vw,20px);font-weight:600;line-height:1.3}
+.tagline strong{font-weight:900}
+.start-pitch{flex:1 0 auto;display:flex;align-items:center;padding:clamp(14px,3.5vh,30px) 0}
+.is-start .pitch{width:min(100%,42vh)}
+@supports (height:1dvh){.is-start .pitch{width:min(100%,42dvh)}}
+.howto{text-align:center}
+.howto p{font-weight:700;font-size:16px;margin-bottom:10px;text-wrap:balance}
+.legend{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 18px}
+.legend span{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px}
+.chip{display:inline-block;flex:none;width:15px;height:20px;border-radius:3px;box-shadow:0 2px 4px rgba(0,0,0,.35)}
+.chip.red{background:var(--red)}.chip.yellow{background:var(--yellow)}.chip.white{background:#fff}
+
+/* ---------- pitch ---------- */
+.pitch{position:relative;container-type:inline-size;width:min(100%,52vh);aspect-ratio:105/68;margin:0 auto;border-radius:12px;
+  background:repeating-linear-gradient(90deg,var(--pitch-a) 0 10%,var(--pitch-b) 10% 20%);
+  box-shadow:inset 0 0 0 5px var(--pitch-edge),0 18px 34px -14px rgba(0,0,0,.6)}
+@supports (height:1dvh){.pitch{width:min(100%,52dvh)}}
+.pitch-lines{position:absolute;inset:0;width:100%;height:100%}
+.pitch-lines *{fill:none;stroke:var(--chalk);stroke-width:1.6;vector-effect:non-scaling-stroke}
+.pitch-lines .spot{fill:var(--chalk);stroke:none}
+.pc{position:absolute;display:grid;place-items:center;width:9.6%;aspect-ratio:3/4;transform:translate(-50%,-50%);border-radius:5px;background:var(--cream);color:var(--num-ink);font-weight:900;font-size:clamp(10px,3.4vw,17px);font-size:5.2cqw;box-shadow:inset 0 0 0 1.5px var(--cream-edge),0 3px 6px rgba(0,0,0,.3)}
+.pc.red,.pc.yellow,.pc.white{box-shadow:0 3px 6px rgba(0,0,0,.35)}
+.pc.red{background:var(--red);color:#fff}
+.pc.yellow{background:var(--yellow);color:#2b2000}
+.pc.white{background:#fff;color:var(--ink)}
+
+/* ---------- full time ---------- */
+.ft-head{text-align:center;padding-top:clamp(2px,1.2vh,14px)}
+.whistle{width:clamp(96px,31vw,136px);height:auto;margin:0 auto;overflow:visible}
+@supports (height:1dvh){.whistle{width:clamp(80px,min(31vw,15dvh),136px)}}
+.whistle .wbody{transform-origin:84px 58px}
+.whistle .waves path{opacity:0;transform-origin:78px 30px}
+.ft-title{margin-top:8px;font-size:clamp(46px,14vw,66px)}
+.ft-sub{margin-top:8px;font-weight:600;font-size:17px;opacity:.92}
+.is-fulltime .pitch{margin-top:clamp(14px,3vh,26px)}
+.tally{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tally span{display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.13);font-weight:700;font-size:15px}
+.tally b{font-weight:900;font-size:17px}
+.is-fulltime .actions,.is-verse .actions{margin-top:auto}
+
+/* ---------- one last call ---------- */
+.coach-tag{display:flex;align-items:center;gap:10px;font-weight:900;font-style:italic;text-transform:uppercase;font-size:17px;color:var(--num-ink)}
+.coach-tag svg{width:40px;height:40px}
+.coach-lead{margin-top:10px;font-weight:600;font-weight:650;font-size:clamp(18px,5.2vw,23px);line-height:1.3;color:#24190a}
+.coach-q{margin-top:clamp(10px,2.4vh,18px);text-align:center;font-weight:900;font-size:clamp(23px,7.4vw,36px);line-height:1.08;letter-spacing:-.02em;text-wrap:balance}
+@supports (height:1dvh){.coach-q{font-size:clamp(23px,min(7.4vw,4.6dvh),36px)}}
+
+/* ---------- verse ---------- */
+.verse-head{text-align:center;padding-top:clamp(2px,1vh,14px)}
+.verse-title{font-size:clamp(36px,11vw,58px)}
+.verse-sub{margin-top:8px;font-weight:700;font-size:17px;opacity:.9}
+.scripture{position:relative;margin:clamp(20px,3vh,30px) 0 14px;padding:20px 18px 14px;border-radius:18px;background:linear-gradient(170deg,var(--cream-hi),var(--cream));color:var(--cream-ink);box-shadow:inset 0 0 0 2px var(--cream-edge),0 22px 40px -16px rgba(0,0,0,.6);font-size:clamp(16px,4.4vw,19px);line-height:1.45;font-weight:500;-webkit-user-select:text;user-select:text}
+@supports (height:1dvh){
+  .verse-title{font-size:clamp(32px,min(11vw,6.6dvh),58px)}
+  .scripture{font-size:clamp(15px,min(4.4vw,2.75dvh),19px)}
+}
+.scripture::before{content:"\201C";position:absolute;top:-30px;left:14px;font:900 92px/1 Georgia,"Times New Roman",serif;color:var(--yellow);text-shadow:0 3px 8px rgba(0,0,0,.25)}
+.scripture sup{font-size:.62em;font-weight:900;color:var(--num-ink);margin-right:3px;line-height:0}
+.scripture strong{font-weight:800}
+.scripture cite{display:block;margin-top:12px;text-align:right;font-style:italic;font-weight:900;font-size:15px;color:var(--num-ink)}
+
+/* ---------- interviewer sheet ---------- */
+.sheet-backdrop{position:fixed;inset:0;z-index:50;background:rgba(5,20,12,.55);opacity:0;pointer-events:none;transition:opacity .22s}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:51;max-width:520px;max-height:88vh;margin:0 auto;overflow-y:auto;overscroll-behavior:contain;padding:8px 20px calc(env(safe-area-inset-bottom) + 18px);border-radius:22px 22px 0 0;background:#fff;color:var(--ink);transform:translateY(105%);visibility:hidden;transition:transform .26s var(--ease),visibility 0s linear .26s;-webkit-user-select:text;user-select:text}
+.sheet:focus{outline:none}
+.sheet-open .sheet-backdrop{opacity:1;pointer-events:auto}
+.sheet-open .sheet{transform:none;visibility:visible;transition:transform .3s var(--ease),visibility 0s}
+.grab{width:42px;height:5px;border-radius:3px;background:#d3dbd6;margin:4px auto 14px}
+.sheet h2{font-weight:900;font-style:italic;text-transform:uppercase;font-size:22px;letter-spacing:-.01em}
+.sheet h3{margin:18px 0 6px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#3f6b52}
+.sheet p{font-size:17px;line-height:1.45}
+.say{font-style:italic;font-weight:600;padding-left:12px;border-left:4px solid var(--yellow)}
+.sheet-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:10px 14px;border-radius:14px;font-weight:800;font-size:16px}
+.btn svg{width:20px;height:20px}
+.btn.primary{background:var(--bg-a);color:#fff}
+.btn.secondary{background:#edf2ee;color:var(--ink)}
+.btn.close{width:100%;margin-top:8px;color:#3f6b52}
+.btn:active{transform:scale(.97)}
+
+/* ---------- confetti + rotate notice ---------- */
+.confetti{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}
+.cf{position:absolute;top:0;width:10px;height:14px;border-radius:2px;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.cf.red{background:var(--red)}.cf.yellow{background:var(--yellow)}.cf.white{background:#fff}
+.rotate{display:none;position:fixed;inset:0;z-index:100;place-items:center;text-align:center;padding:24px;background:var(--bg-a);font-weight:800;font-size:20px}
+.rotate svg{width:48px;height:48px;margin:0 auto 12px}
+@media (orientation:landscape) and (max-height:500px){.rotate{display:grid}}
+
+/* ---------- entrance animations (forward navigation only) ---------- */
+@keyframes fade-up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes deal{from{opacity:0;transform:translateY(28px) rotate(-4deg) scale(.94)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(36px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-20deg)}to{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}}
+@keyframes flip{from{opacity:0;transform:translate(-50%,-50%) perspective(300px) rotateY(100deg)}to{opacity:1;transform:translate(-50%,-50%) perspective(300px) rotateY(0)}}
+@keyframes slide-in{from{opacity:0;transform:translateX(-36px) skewX(-10deg)}to{opacity:1;transform:none}}
+@keyframes pip{from{transform:scale(.6)}to{transform:translateY(-3px) scale(1.14)}}
+@keyframes show-card{0%{opacity:0;transform:translateY(70px) rotate(10deg) scale(.6)}60%{opacity:1;transform:translateY(-8px) rotate(-12deg) scale(1.05)}100%{transform:rotate(-8deg)}}
+@keyframes stamp{from{opacity:0;transform:scale(1.7) rotate(-4deg)}to{opacity:1;transform:none}}
+@keyframes toot{0%{opacity:0;transform:scale(.3) rotate(-35deg)}45%{opacity:1;transform:scale(1.1) rotate(8deg)}60%{transform:scale(1) rotate(-7deg)}75%{transform:rotate(5deg)}90%{transform:rotate(-2deg)}100%{transform:none}}
+@keyframes wave{0%{opacity:0;transform:scale(.6)}30%{opacity:1}100%{opacity:0;transform:scale(1.3)}}
+
+.intro .title span{animation:slide-in .5s var(--ease) both}
+.intro .title .l1{animation-delay:.05s}.intro .title .l2{animation-delay:.13s}
+.intro .tagline{animation:fade-up .4s var(--ease) both .22s}
+.intro .start-pitch .pc{animation:pop .45s var(--spring) both;animation-delay:calc(.28s + var(--i) * 45ms)}
+.intro .howto{animation:fade-up .4s var(--ease) both .62s}
+.intro.is-start .actions{animation:fade-up .4s var(--ease) both .72s}
+
+.intro .player{animation:deal .45s var(--spring) both .04s}
+.intro .prompt{animation:fade-up .3s var(--ease) both .14s}
+.intro .call{animation:rise .38s var(--spring) both;animation-delay:calc(.16s + var(--i) * 60ms)}
+.intro .pip.now{animation:pip .45s var(--spring) both .1s}
+
+.intro .big-card{animation:show-card .55s var(--spring) both .1s}
+.intro .why-kicker{animation:fade-up .32s var(--ease) both .22s}
+.intro .why-you{animation:fade-up .32s var(--ease) both .27s}
+.intro .why-q{animation:fade-up .32s var(--ease) both .32s}
+.intro .why-ctx{animation:fade-up .32s var(--ease) both .38s}
+.intro.why .actions{animation:fade-up .32s var(--ease) both .42s}
+
+.intro .whistle .wbody{animation:toot .9s var(--spring) both .1s}
+.intro .whistle .waves path{animation:wave 1s ease-out 3 .35s}
+.intro .whistle .waves .w2{animation-delay:.5s}
+.intro .ft-title{animation:stamp .5s var(--spring) both .25s}
+.intro .ft-sub{animation:fade-up .35s var(--ease) both .4s}
+.intro .is-report .pc{animation:flip .5s var(--ease) both;animation-delay:calc(.5s + var(--i) * 70ms)}
+.intro .tally{animation:fade-up .35s var(--ease) both 1.15s}
+.intro.is-fulltime .actions{animation:fade-up .35s var(--ease) both 1.25s}
+
+.intro .coach-q{animation:fade-up .4s var(--ease) both .2s}
+.intro .verse-head{animation:fade-up .4s var(--ease) both .05s}
+.intro .scripture{animation:deal .5s var(--spring) both .15s}
+.intro.is-verse .actions{animation:fade-up .35s var(--ease) both .45s}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div class="rotate" aria-hidden="true"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg><p>Turn your phone upright to play</p></div></div>
+<noscript><p style="padding:24px;font:600 18px system-ui">This football challenge needs JavaScript switched on.</p></noscript>
+<script>
+(() => {
+  'use strict';
+
+  /* ============================================================
+     CONTENT: edit the wording of the quiz here.
+     ============================================================ */
+  const PLAYERS = [
+    { name: 'The Busy Player',      topic: 'Schedule',           text: 'A player is talented but never has time to train.' },
+    { name: 'The Teammate',         topic: 'Identity & respect', text: 'A team welcomes people from all backgrounds.' },
+    { name: 'The Pressured Player', topic: 'Mental wellbeing',   text: 'A player takes a break because of mental pressure.' },
+    { name: 'The Risk Taker',       topic: 'Gambling',           text: 'A player regularly bets on football matches.' },
+    { name: 'The Party Player',     topic: 'Lifestyle',          text: 'A player performs well but regularly uses drugs.' },
+    { name: 'The Captain',          topic: 'Values',             text: 'A captain always puts his team before himself.' },
+    { name: 'The Home Team',        topic: 'Living situation',   text: 'A football player lives together with their partner but is not married.' },
+    { name: 'The Believer',         topic: 'Faith',              text: 'A player prays before every match.' },
+    { name: 'The Dreamer',          topic: 'Purpose',            text: 'A successful player still feels something is missing in life.' }
+  ];
+  const OPENING = 'Do you like football? We’re from Beyond Sunday, a Christian initiative, and have a short football challenge. Would you like to play?';
+  const COACH_LEAD = 'Even the greatest football players need a coach, training and guidance to reach their goals.';
+  const COACH_Q = 'Do you think we also need guidance in our personal lives?';
+  const VERSE_REF = '1 Corinthians 9:24–27';
+  const VERSE_SUMMARY = 'with purpose and discipline';
+  // Berean Standard Bible (public domain)
+  const VERSE = [
+    [24, 'Do you not know that in a race all the runners run, but only one receives the prize? <strong>Run in such a way as to take the prize.</strong>'],
+    [25, 'Everyone who competes in the games trains with strict discipline. They do it for a crown that is perishable, but we do it for a crown that is imperishable.'],
+    [26, 'Therefore I do not run aimlessly; I do not fight like I am beating the air.'],
+    [27, 'No, I discipline my body and make it my slave, so that after I have preached to others, I myself will not be disqualified.']
+  ];
+  // Where each player card stands on the pitch: [x, y] on a 105 × 68 pitch (one entry per player).
+  const POS = [[15, 34], [33, 17], [33, 51], [52.5, 34], [70, 17], [70, 51], [84, 18], [84, 50], [91, 34]];
+  const CALLS = {
+    red:    { label: 'Disagree', card: 'Red card',    you: 'You disagree.',    icon: 'x' },
+    yellow: { label: 'Not sure', card: 'Yellow card', you: 'You’re not sure.', icon: 'q' },
+    white:  { label: 'Agree',    card: 'White card',  you: 'You agree.',       icon: 'check' }
+  };
+  const TOTAL = PLAYERS.length;
+
+  /* ============================================================
+     ICONS + ARTWORK
+     ============================================================ */
+  const ICONS = {
+    back: '<path d="M15 5l-7 7 7 7"/>',
+    arrow: '<path d="M4 12h15M13 6l6 6-6 6"/>',
+    script: '<path d="M9 3h6v3H9z"/><path d="M15 4.5h2.5A1.5 1.5 0 0 1 19 6v13.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19.5V6a1.5 1.5 0 0 1 1.5-1.5H9"/><path d="M9 11h6M9 15h4"/>',
+    x: '<path d="M6 6l12 12M18 6L6 18"/>',
+    check: '<path d="M4.5 12.5l5 5 10-11"/>',
+    q: '<path d="M7.8 8.6a4.2 4.2 0 1 1 5.9 3.85c-1.05.46-1.7 1.5-1.7 2.65v.4"/><path d="M12 19.6h.01"/>',
+    restart: '<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/>',
+    soundOn: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
+    soundOff: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6M22 9l-6 6"/>'
+  };
+  const icon = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
+
+  const PITCH_SVG = `<svg class="pitch-lines" viewBox="0 0 105 68" preserveAspectRatio="none" aria-hidden="true">
+    <rect x="4" y="4" width="97" height="60" rx=".6"/>
+    <path d="M52.5 4v60"/><circle cx="52.5" cy="34" r="8.5"/>
+    <rect x="4" y="15.5" width="15" height="37"/><rect x="4" y="26" width="5.5" height="16"/><path d="M19 26.79A8.5 8.5 0 0 1 19 41.21"/>
+    <rect x="86" y="15.5" width="15" height="37"/><rect x="95.5" y="26" width="5.5" height="16"/><path d="M86 26.79A8.5 8.5 0 0 0 86 41.21"/>
+    <path d="M4 5.6A1.6 1.6 0 0 0 5.6 4M99.4 4A1.6 1.6 0 0 0 101 5.6M101 62.4A1.6 1.6 0 0 0 99.4 64M5.6 64A1.6 1.6 0 0 0 4 62.4"/>
+    <circle class="spot" cx="52.5" cy="34" r=".7"/><circle class="spot" cx="14.5" cy="34" r=".5"/><circle class="spot" cx="90.5" cy="34" r=".5"/>
+  </svg>`;
+
+  const WHISTLE_SVG = `<svg class="whistle" viewBox="0 0 140 92" aria-hidden="true">
+    <defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#aebac1"/></linearGradient></defs>
+    <g class="waves" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"><path class="w1" d="M70 19a11 11 0 0 1 16 0"/><path class="w2" d="M63 11a20 20 0 0 1 30 0"/></g>
+    <g class="wbody">
+      <path d="M32 30h50v22H32a6 6 0 0 1-6-6V36a6 6 0 0 1 6-6z" fill="url(#wg)"/>
+      <circle cx="84" cy="58" r="28" fill="url(#wg)"/>
+      <rect x="72" y="30" width="13" height="8" rx="2" fill="#173a26"/>
+      <circle cx="84" cy="58" r="9" fill="none" stroke="#c6d0d5" stroke-width="3"/>
+    </g>
+  </svg>`;
+
+  const COACH_SVG = '<svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M6 14h22v10H10a4 4 0 0 1-4-4z"/><circle cx="30" cy="27" r="13"/><rect x="22" y="14" width="7" height="4" rx="1" fill="#fbeecb"/></svg>';
+
+  /* ============================================================
+     STATE + HELPERS
+     ============================================================ */
+  const app = document.getElementById('app');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let votes = {};             // { 1: 'red', 2: 'white', …, last: 'yellow' } kept in memory only
+  let current = null;         // current <section class="screen">
+  let currentIdx = -1;
+  let route = { name: 'start' };
+  let resetting = false;
+  let lockUntil = 0;
+  let soundOn = loadSound();
+
+  const pad = n => String(n).padStart(2, '0');
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  function loadSound() { try { return localStorage.getItem('fc-sound') !== 'off'; } catch (_) { return true; } }
+  function saveSound(on) { try { localStorage.setItem('fc-sound', on ? 'on' : 'off'); } catch (_) {} }
+
+  /* ============================================================
+     ROUTES  start → player-1 → call-1 → … → player-9 → call-9 → full-time → last-call → last-why → verse
+     ============================================================ */
+  function parse(hash) {
+    const h = String(hash || '').replace(/^#\/?/, '');
+    const m = h.match(/^(player|call)-(\d+)$/);
+    if (m) { const n = +m[2]; if (n >= 1 && n <= TOTAL) return { name: m[1], n }; }
+    if (h === 'full-time') return { name: 'fulltime' };
+    if (h === 'last-call') return { name: 'last' };
+    if (h === 'last-why') return { name: 'lastwhy' };
+    if (h === 'verse') return { name: 'verse' };
+    return { name: 'start' };
+  }
+  function hashOf(r) {
+    switch (r.name) {
+      case 'player': return 'player-' + r.n;
+      case 'call': return 'call-' + r.n;
+      case 'fulltime': return 'full-time';
+      case 'last': return 'last-call';
+      case 'lastwhy': return 'last-why';
+      case 'verse': return 'verse';
+      default: return 'start';
+    }
+  }
+  function indexOf(r) {
+    switch (r.name) {
+      case 'player': return r.n * 2 - 1;
+      case 'call': return r.n * 2;
+      case 'fulltime': return TOTAL * 2 + 1;
+      case 'last': return TOTAL * 2 + 2;
+      case 'lastwhy': return TOTAL * 2 + 3;
+      case 'verse': return TOTAL * 2 + 4;
+      default: return 0;
+    }
+  }
+  function previous(r) {
+    switch (r.name) {
+      case 'player': return r.n > 1 ? (votes[r.n - 1] ? { name: 'call', n: r.n - 1 } : { name: 'player', n: r.n - 1 }) : { name: 'start' };
+      case 'call': return { name: 'player', n: r.n };
+      case 'fulltime': return votes[TOTAL] ? { name: 'call', n: TOTAL } : { name: 'player', n: TOTAL };
+      case 'last': return { name: 'fulltime' };
+      case 'lastwhy': return { name: 'last' };
+      case 'verse': return votes.last ? { name: 'lastwhy' } : { name: 'last' };
+      default: return null;
+    }
+  }
+
+  /* ============================================================
+     VIEWS
+     ============================================================ */
+  function topbar(label, showBack = true) {
+    return `<div class="topbar">
+      <button class="icon-btn${showBack ? '' : ' ghost'}" data-act="back" aria-label="Back">${icon('back')}</button>
+      <div class="label">${label}</div>
+      <button class="icon-btn" data-act="script" aria-label="Interviewer script">${icon('script')}</button>
+    </div>`;
+  }
+  function progressHTML(n) {
+    let html = '<div class="progress" aria-hidden="true">';
+    for (let i = 1; i <= TOTAL; i++) html += `<span class="pip ${i === n ? 'now' : (votes[i] || '')}">${i}</span>`;
+    return html + '</div>';
+  }
+  function callsHTML(picked) {
+    return `<div class="calls">${Object.keys(CALLS).map((c, i) => `
+      <button class="call${picked === c ? ' picked' : ''}" data-act="call" data-call="${c}" style="--i:${i}" aria-label="${CALLS[c].card}: ${CALLS[c].label}">
+        <span class="rc ${c}">${icon(CALLS[c].icon)}</span>
+        <span class="call-label">${CALLS[c].label}</span>
+      </button>`).join('')}</div>`;
+  }
+  function pitchHTML(colors, extra) {
+    const cards = POS.slice(0, TOTAL).map(([x, y], i) => {
+      const n = i + 1;
+      return `<span class="pc ${colors[n] || ''}" style="left:${(x / 1.05).toFixed(2)}%;top:${(y / 0.68).toFixed(2)}%;--i:${i}">${n}</span>`;
+    }).join('');
+    return `<div class="pitch ${extra || ''}" aria-hidden="true">${PITCH_SVG}${cards}</div>`;
+  }
+  function whyHTML(c, context, ctaLabel) {
+    const C = CALLS[c];
+    return `<div class="wrap">
+      <div class="why-main">
+        <div class="big-card ${c}">${icon(C.icon)}</div>
+        <p class="display why-kicker">${C.card}</p>
+        <p class="why-you">${C.you}</p>
+        <h2 class="why-q" tabindex="-1" data-focus>Why that call?</h2>
+        <p class="why-ctx">${context}</p>
+      </div>
+      <div class="actions">
+        <button class="cta" data-act="next">${ctaLabel} ${icon('arrow')}</button>
+        <button class="link-btn" data-act="change">Change my call</button>
+      </div>
+    </div>`;
+  }
+
+  const VIEWS = {
+    start: () => `<div class="wrap">
+      <div class="topbar">
+        <p class="brand">Beyond Sunday</p>
+        <button class="icon-btn" data-act="script" aria-label="Interviewer script">${icon('script')}</button>
+      </div>
+      <div class="start-hero">
+        <h1 class="display title" tabindex="-1" data-focus><span class="l1">Football</span> <span class="l2">Challenge</span></h1>
+        <p class="tagline">${TOTAL} players. ${TOTAL} calls. <strong>You’re the ref.</strong></p>
+      </div>
+      <div class="start-pitch">${pitchHTML({})}</div>
+      <div class="howto">
+        <p>Read each player’s story, then show your card.</p>
+        <div class="legend">
+          <span><i class="chip red"></i>Disagree</span>
+          <span><i class="chip yellow"></i>Not sure</span>
+          <span><i class="chip white"></i>Agree</span>
+        </div>
+      </div>
+      <div class="actions"><button class="cta pulse" data-act="kickoff">Kick off ${icon('arrow')}</button></div>
+    </div>`,
+
+    player: r => {
+      const p = PLAYERS[r.n - 1];
+      return `<div class="wrap">
+        ${topbar(`Player <b>${r.n}</b><span> / ${TOTAL}</span>`)}
+        ${progressHTML(r.n)}
+        <div class="stage">
+          <article class="player">
+            <div class="player-top"><span class="num">${pad(r.n)}</span><span class="tag">${esc(p.topic)}</span></div>
+            <h2 class="name" tabindex="-1" data-focus>${esc(p.name)}</h2>
+            <p class="scenario">${esc(p.text)}</p>
+          </article>
+        </div>
+        <p class="prompt">What’s your call, ref?</p>
+        ${callsHTML(votes[r.n])}
+      </div>`;
+    },
+
+    call: r => {
+      const p = PLAYERS[r.n - 1];
+      return whyHTML(votes[r.n], `<b>${pad(r.n)} · ${esc(p.name)}</b><br>${esc(p.text)}`, r.n < TOTAL ? 'Next player' : 'Final whistle');
+    },
+
+    fulltime: () => {
+      const count = { red: 0, yellow: 0, white: 0 };
+      for (let n = 1; n <= TOTAL; n++) if (votes[n]) count[votes[n]]++;
+      return `<div class="wrap">
+        ${topbar('Full time')}
+        <div class="ft-head">
+          ${WHISTLE_SVG}
+          <h1 class="display ft-title" tabindex="-1" data-focus>Full time!</h1>
+          <p class="ft-sub">Thanks, ref. Here’s your match report.</p>
+        </div>
+        ${pitchHTML(votes, 'is-report')}
+        <div class="tally">
+          <span><i class="chip red"></i><b>${count.red}</b> red</span>
+          <span><i class="chip yellow"></i><b>${count.yellow}</b> yellow</span>
+          <span><i class="chip white"></i><b>${count.white}</b> white</span>
+        </div>
+        <div class="actions"><button class="cta" data-act="lastcall">One last call ${icon('arrow')}</button></div>
+      </div>`;
+    },
+
+    last: () => `<div class="wrap">
+      ${topbar('One last call')}
+      <div class="stage">
+        <article class="player">
+          <p class="coach-tag">${COACH_SVG} The coach</p>
+          <p class="coach-lead">${esc(COACH_LEAD)}</p>
+        </article>
+        <h2 class="coach-q" tabindex="-1" data-focus>${esc(COACH_Q)}</h2>
+      </div>
+      <p class="prompt">What’s your call?</p>
+      ${callsHTML(votes.last)}
+    </div>`,
+
+    lastwhy: () => whyHTML(votes.last, `<b>The coach</b><br>${esc(COACH_Q)}`, 'Read the verse'),
+
+    verse: () => `<div class="wrap">
+      ${topbar('From the Bible')}
+      <div class="verse-head">
+        <h1 class="display verse-title" tabindex="-1" data-focus>Running<br>the race</h1>
+        <p class="verse-sub">${esc(VERSE_SUMMARY)}</p>
+      </div>
+      <blockquote class="scripture">
+        ${VERSE.map(([n, t]) => `<sup>${n}</sup>${t}`).join(' ')}
+        <cite>${VERSE_REF}</cite>
+      </blockquote>
+      <div class="actions"><button class="cta" data-act="newgame">${icon('restart')} New game</button></div>
+    </div>`
+  };
+
+  function screenClass(r) {
+    if (r.name === 'call') return 'why ' + votes[r.n];
+    if (r.name === 'lastwhy') return 'why ' + votes.last;
+    return 'is-' + r.name;
+  }
+
+  /* ============================================================
+     RENDER + TRANSITIONS
+     ============================================================ */
+  function render(r, opts = {}) {
+    // A "why" page needs a card: without one (e.g. after a reload) show the question again.
+    if (r.name === 'call' && !votes[r.n]) { r = { name: 'player', n: r.n }; history.replaceState(history.state, '', '#' + hashOf(r)); }
+    if (r.name === 'lastwhy' && !votes.last) { r = { name: 'last' }; history.replaceState(history.state, '', '#' + hashOf(r)); }
+
+    const idx = indexOf(r);
+    const dir = current ? (idx >= currentIdx ? 1 : -1) : 1;
+    app.querySelectorAll('.screen.leaving').forEach(el => el.remove());
+
+    const el = document.createElement('section');
+    el.className = 'screen ' + screenClass(r);
+    if (dir > 0 && !reduceMotion.matches) el.classList.add('intro');
+    el.innerHTML = VIEWS[r.name](r);
+    app.appendChild(el);
+    swap(current, el, dir, opts);
+
+    current = el; currentIdx = idx; route = r;
+    const focusTarget = el.querySelector('[data-focus]');
+    if (focusTarget) focusTarget.focus({ preventScroll: true });
+
+    if (r.name === 'fulltime' && opts.celebrate) {
+      whistle([0.2, 0.2, 0.75]);
+      if (!reduceMotion.matches) confetti();
+    }
+  }
+
+  function swap(oldEl, newEl, dir, opts) {
+    if (!oldEl) return;
+    oldEl.classList.add('leaving');
+    const finish = () => oldEl.remove();
+    if (reduceMotion.matches || !newEl.animate) {
+      if (newEl.animate) newEl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120 });
+      finish();
+      return;
+    }
+    if (opts.flood) {
+      // the chosen card's colour floods the screen from where it was tapped
+      const { x, y } = opts.flood;
+      const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      const a = newEl.animate(
+        [{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${r}px at ${x}px ${y}px)` }],
+        { duration: 440, easing: 'cubic-bezier(.45,.05,.2,1)' });
+      a.onfinish = a.oncancel = finish;
+      return;
+    }
+    newEl.animate(
+      [{ opacity: 0, transform: `translateX(${dir * 56}px)` }, { opacity: 1, transform: 'none' }],
+      { duration: 320, delay: 40, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
+    const a = oldEl.animate(
+      [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${dir * -56}px)` }],
+      { duration: 200, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
+    a.onfinish = a.oncancel = finish;
+  }
+
+  /* ============================================================
+     NAVIGATION (browser history, so the phone's back gesture works)
+     ============================================================ */
+  const histPos = () => (history.state && typeof history.state.pos === 'number') ? history.state.pos : 0;
+
+  function go(r, opts) {
+    lockUntil = performance.now() + 450;   // stops a double tap landing on the next page
+    history.pushState({ pos: histPos() + 1 }, '', '#' + hashOf(r));
+    render(r, opts);
+  }
+  function back() {
+    if (histPos() > 0) { history.back(); return; }
+    const p = previous(route);
+    if (!p) return;
+    history.replaceState({ pos: 0 }, '', '#' + hashOf(p));
+    render(p);
+  }
+  function showStart() {
+    resetting = false;
+    history.replaceState({ pos: 0 }, '', '#start');
+    render({ name: 'start' });
+  }
+  function newGame() {
+    votes = {};
+    closeSheet();
+    const p = histPos();
+    if (p > 0) {
+      resetting = true;
+      history.go(-p);
+      setTimeout(() => { if (resetting) showStart(); }, 600);
+    } else {
+      showStart();
+    }
+  }
+  window.addEventListener('popstate', () => {
+    closeSheet();
+    if (resetting) { showStart(); return; }
+    render(parse(location.hash));
+  });
+
+  app.addEventListener('click', e => {
+    const btn = e.target.closest('[data-act]');
+    if (!btn || !current || !current.contains(btn)) return;
+    if (performance.now() < lockUntil) return;
+    keepAwake();
+    switch (btn.dataset.act) {
+      case 'kickoff':
+        votes = {};
+        whistle([0.3]);
+        go({ name: 'player', n: 1 });
+        break;
+      case 'back':
+      case 'change':
+        back();
+        break;
+      case 'script':
+        openSheet();
+        break;
+      case 'call':
+        pickCall(btn);
+        break;
+      case 'next':
+        if (route.name === 'call') {
+          if (route.n < TOTAL) go({ name: 'player', n: route.n + 1 });
+          else go({ name: 'fulltime' }, { celebrate: true });
+        } else if (route.name === 'lastwhy') {
+          go({ name: 'verse' });
+        }
+        break;
+      case 'lastcall':
+        go({ name: 'last' });
+        break;
+      case 'newgame':
+        newGame();
+        break;
+    }
+  });
+
+  function pickCall(btn) {
+    if (current.dataset.busy) return;
+    current.dataset.busy = '1';
+    const r = route;
+    const call = btn.dataset.call;
+    if (r.name === 'player') votes[r.n] = call; else votes.last = call;
+    if (navigator.vibrate) { try { navigator.vibrate(25); } catch (_) {} }
+    btn.classList.add('raise');
+    btn.parentElement.classList.add('chosen');
+    const box = btn.querySelector('.rc').getBoundingClientRect();
+    const flood = { x: box.left + box.width / 2, y: box.top + box.height / 2 - 24 };
+    const next = r.name === 'player' ? { name: 'call', n: r.n } : { name: 'lastwhy' };
+    setTimeout(() => go(next, { flood }), reduceMotion.matches ? 0 : 170);
+  }
+
+  /* ============================================================
+     INTERVIEWER SHEET (script, restart, sound)
+     ============================================================ */
+  const sheetRoot = document.createElement('div');
+  sheetRoot.innerHTML = `
+    <div class="sheet-backdrop" data-sheet="close"></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabindex="-1">
+      <div class="grab"></div>
+      <h2 id="sheet-title">Interviewer script</h2>
+      <h3>1 · Opening line</h3>
+      <p class="say">“${esc(OPENING)}”</p>
+      <h3>2 · How it works</h3>
+      <p>They’re the referee. For each of the ${TOTAL} players they show a card: <b>red</b> = disagree, <b>yellow</b> = not sure, <b>white</b> = agree. Then ask: <i>why that call?</i></p>
+      <h3>3 · Final whistle</h3>
+      <p class="say">“${esc(COACH_LEAD)} ${esc(COACH_Q)}”</p>
+      <h3>4 · Bible verse</h3>
+      <p>${VERSE_REF}: running the race ${esc(VERSE_SUMMARY)}.</p>
+      <h3>5 · Invite</h3>
+      <p>Introduce the Bible study and ask whether they would like to join.</p>
+      <div class="sheet-actions">
+        <button class="btn secondary" data-sheet="sound"></button>
+        <button class="btn primary" data-sheet="restart">${icon('restart')} Restart game</button>
+      </div>
+      <button class="btn close" data-sheet="close">Close</button>
+    </div>`;
+  document.body.appendChild(sheetRoot);
+  const sheet = sheetRoot.querySelector('.sheet');
+  const soundBtn = sheetRoot.querySelector('[data-sheet="sound"]');
+
+  function updateSoundBtn() { soundBtn.innerHTML = `${icon(soundOn ? 'soundOn' : 'soundOff')} Sound ${soundOn ? 'on' : 'off'}`; }
+  function openSheet() {
+    updateSoundBtn();
+    sheet.scrollTop = 0;
+    document.body.classList.add('sheet-open');
+    sheet.focus({ preventScroll: true });
+  }
+  function closeSheet() { document.body.classList.remove('sheet-open'); }
+  sheetRoot.addEventListener('click', e => {
+    const t = e.target.closest('[data-sheet]');
+    if (!t) return;
+    const a = t.dataset.sheet;
+    if (a === 'close') closeSheet();
+    else if (a === 'restart') newGame();
+    else if (a === 'sound') {
+      soundOn = !soundOn;
+      saveSound(soundOn);
+      updateSoundBtn();
+      if (soundOn) whistle([0.18]);
+    }
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+
+  /* ============================================================
+     REFEREE WHISTLE (synthesised, no audio files needed)
+     ============================================================ */
+  let audioCtx = null;
+  function audio() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+  function whistle(pattern) {
+    if (!soundOn) return;
+    try {
+      const a = audio();
+      if (!a) return;
+      let t = a.currentTime + 0.03;
+      pattern.forEach(d => { blow(a, t, d); t += d + 0.09; });
+    } catch (_) { /* sound is a nice-to-have */ }
+  }
+  function blow(a, t, d) {
+    const out = a.createGain();
+    out.gain.setValueAtTime(0.0001, t);
+    out.gain.exponentialRampToValueAtTime(0.18, t + 0.025);
+    out.gain.setValueAtTime(0.18, t + Math.max(0.03, d - 0.05));
+    out.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    out.connect(a.destination);
+    // the "pea" trill: wobble pitch and loudness ~32 times a second
+    const trill = a.createOscillator(); trill.frequency.value = 32;
+    const fm = a.createGain(); fm.gain.value = 90;
+    const am = a.createGain(); am.gain.value = 0.35;
+    const tone = a.createOscillator(); tone.type = 'sine';
+    tone.frequency.setValueAtTime(2750, t);
+    tone.frequency.linearRampToValueAtTime(2900, t + d);
+    const vca = a.createGain(); vca.gain.value = 0.65;
+    trill.connect(fm); fm.connect(tone.frequency);
+    trill.connect(am); am.connect(vca.gain);
+    tone.connect(vca); vca.connect(out);
+    // breath
+    const len = Math.max(1, Math.floor(a.sampleRate * d));
+    const buf = a.createBuffer(1, len, a.sampleRate);
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+    const noise = a.createBufferSource(); noise.buffer = buf;
+    const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2800; bp.Q.value = 3;
+    const ng = a.createGain(); ng.gain.value = 0.22;
+    noise.connect(bp); bp.connect(ng); ng.connect(out);
+    [trill, tone, noise].forEach(n => { n.start(t); n.stop(t + d + 0.02); });
+  }
+
+  /* ============================================================
+     CARD CONFETTI (full time)
+     ============================================================ */
+  function confetti() {
+    const layer = document.createElement('div');
+    layer.className = 'confetti';
+    document.body.appendChild(layer);
+    const colours = ['red', 'yellow', 'white'];
+    const w = innerWidth, h = innerHeight;
+    for (let i = 0; i < 36; i++) {
+      const c = document.createElement('i');
+      c.className = 'cf ' + colours[i % 3];
+      c.style.left = (Math.random() * w) + 'px';
+      layer.appendChild(c);
+      const drift = (Math.random() - 0.5) * 140;
+      const spin = (Math.random() - 0.5) * 760;
+      c.animate(
+        [{ transform: 'translate(0,-40px) rotate(0deg)' }, { transform: `translate(${drift}px,${h + 60}px) rotate(${spin}deg)` }],
+        { duration: 1100 + Math.random() * 900, delay: Math.random() * 300, easing: 'cubic-bezier(.25,.6,.5,1)', fill: 'both' });
+    }
+    setTimeout(() => layer.remove(), 2600);
+  }
+
+  /* ============================================================
+     KEEP THE SCREEN ON while playing
+     ============================================================ */
+  let wakeLock = null;
+  async function keepAwake() {
+    try {
+      if (!wakeLock && 'wakeLock' in navigator && document.visibilityState === 'visible') {
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeLock.addEventListener('release', () => { wakeLock = null; });
+      }
+    } catch (_) { wakeLock = null; }
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && route.name !== 'start') keepAwake();
+  });
+
+  /* ============================================================
+     START
+     ============================================================ */
+  if (!history.state || typeof history.state.pos !== 'number') {
+    history.replaceState({ pos: 0 }, '', location.hash || '#start');
+  }
+  render(parse(location.hash));
+
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+  }
+})();
+</script>
+</body>
+</html>
